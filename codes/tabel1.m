@@ -60,81 +60,21 @@ dx=0.10;
 drU=log(1+dx);
 drL=log(1-dx);
 
-mpu=zeros(size(mq));
-mpd=zeros(size(mq));
 mur=zeros(size(mq));
 mdr=zeros(size(mq));
-mls=zeros(size(mq));
-mvarl=zeros(size(mq));
-mvaru=zeros(size(mq));
-mesl=zeros(size(mq));
-mesu=zeros(size(mq));
 for i=1:size(mq,1)
     for j=1:size(mq,2)
-        dmu=mpof(i,j);
-        ds=sqrt(ms(i,j));
-        dq=sqrt(mq(i,j));
-        dnu=mn(i,j);
-        mpu(i,j)=1-tcdf((drU-dmu)/ds,dnu);
-        mpd(i,j)=tcdf((drL-dmu)/ds,dnu);
         df = @(dr) tpdf((dr-dmu)./ds,dnu)./ds;
         mur(i,j)=integral(@(dr)(dr-drU).^dbeta .* df(dr),drU,Inf);
         mdr(i,j)=-integral(@(dr) (drL-dr).^dbeta .* df(dr),-Inf,drL);
-        mvarl(i,j)=dmu+ds*norminv(iq);
-        mesl(i,j)=dmu-ds*normpdf(norminv(iq))/iq;
-        qL=tinv(iq,dnu);
-        qU=tinv(1-iq,dnu);
-        mvarl(i,j)=dmu+ds*qL;
-        mesl(i,j)=dmu-ds*(dnu+qL^2)/(dnu-1)*tpdf(qL,dnu)/iq;
-        mvaru(i,j)=dmu+ds*qU;
-        mesu(i,j)=dmu+ds*(dnu+qU^2)/(dnu-1)*tpdf(qU,dnu)/iq;
-        dxl=-vy(i,1);
-        dvarl=-mvarl(i,j);
-        desl=-mesl(i,j);
-        dxu=vy(i,1);
-        dvaru=mvaru(i,j);
-        desu=mesu(i,j);
-        dlossl=exp(-desl)*(dvarl-desl+(dxl-dvarl)*(dxl>dvarl)/iq-1);
-        dlossu=exp(-desu)*(dvaru-desu+(dxu-dvaru)*(dxu>dvaru)/iq-1);
-        mls(i,j)=dlossl+dlossu;
-        amd(:,i,j)=dmu+ds*trnd(dnu,1,1e+3);
     end
 end
 
-% mlg=zeros(size(mlsc));
-% dz=(vy-dmuc)./ dsc;
-% dW=1;     
-% dW=normpdf(dz,0,1);
-% dW=(1-normpdf(dz,0,1)/normpdf(0,0,1));
-% dW=normcdf(dz,0,1);
-% dW=1-normcdf(dz,0,1);
-
-% for i=1:size(mq,2)
-% mz=(squeeze(amd(:,:,i))'-dmuc)./dsc;   
-% mlg(:,i)=dW.*mlsc(:,i)+(1-dW).*log(max(mean(normcdf(mz,0,1),2),realmin));
-% end
-
-% vdm=zeros(size(mlg,2),1);
-% for i=1:size(mlg,2)-1
-%     vdm(i,1)=funcDM(-1*[mlg(:,i),mlg(:,end)],1);
-% end
-% sum(mlg)-sum(mlg(:,end))
-% vdm
- 
 mdr=abs(mdr);
 dmin=min([mdr(:);mdr(:)]);
 dmax=max([mur(:);mdr(:)]);
 mURn=(mur-dmin)/(dmax-dmin);
 mDRn=(mdr-dmin)/(dmax-dmin);
-mNRn=mURn-mDRn;
-
-vtx=vtx(size(vtx,1)-size(mlsc,1)+1:end,1);
-for i=1:size(mlsc,1)
-    mdm(i,1)=sum(mlsc(max(i-36,1):i,1)-mlsc(max(i-36,1):i,end));
-    mdm(i,2)=funcDM(-1*[mlsc(max(i-36,1):i,1),mlsc(max(i-36,1):i,end)],1);  
-    mdm(i,3)=mlsc(i,1)-mlsc(i,end);
-    mdm(i,4)=vtx(i,1);
-end
 
 vpcco=[0.010,0.025,0.050,0.100,0.150,0.200];
 vpccg=[0.010,0.025,0.050,0.100,0.150,0.200];
